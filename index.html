@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Потяни трусы зайцу!</title>
+    <style>
+        /* Настройки внешнего вида страницы */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fbe6e8; /* Розовый фон */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none; /* Запрет выделения картинок */
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Счетчик очков в правом верхнем углу */
+        #score-counter {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            font-size: 48px;
+            font-weight: bold;
+            color: #7d6e70;
+            z-index: 10; /* Чтобы счетчик всегда был поверх зайца */
+        }
+
+        /* Контейнер для зайца, который сжимается и разжимается как пружина */
+        .game-container {
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            /* Эластичная пружинная анимация при отпускании */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: bottom center; 
+        }
+
+        /* Эффект легкого сжатия в самый момент физического клика */
+        .game-container:active {
+            transform: scale(0.92);
+        }
+
+        /* Первый слой: Спокойный заяц */
+        #bunny-idle {
+            display: block;
+            max-height: 80vh;
+            max-width: 100%;
+        }
+
+        /* Второй слой: Вытянутый заяц (лежит ровно поверх первого) */
+        #bunny-stretch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+            opacity: 0; /* Изначально он невидимый */
+            transition: opacity 0.3s ease-in-out; 
+        }
+
+        /* Когда мы зажимаем пузико, срабатывает этот класс */
+        .game-container.pressed #bunny-stretch {
+            opacity: 1; /* Делаем вытянутого зайца видимым */
+            transition: opacity 0.02s ease-in-out; /* Моментальное появление */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score-counter">0</div>
+
+    <div class="game-container" id="bunny-container">
+        <img id="bunny-idle" src="bunny_idle.jpg" alt="Заяц отдыхает">
+        <img id="bunny-stretch" src="bunny_stretch.jpg" alt="Заяц тянется">
+    </div>
+
+    <script>
+        let clicks = 0;
+
+        const bunnyContainer = document.getElementById('bunny-container');
+        const scoreElement = document.getElementById('score-counter');
+
+        function pullUp() {
+            if (!bunnyContainer.classList.contains('pressed')) {
+                bunnyContainer.classList.add('pressed'); 
+                clicks++; 
+                scoreElement.textContent = clicks; 
+            }
+        }
+
+        function putDown() {
+            bunnyContainer.classList.remove('pressed'); 
+        }
+
+        bunnyContainer.addEventListener('mousedown', pullUp);
+        bunnyContainer.addEventListener('mouseup', putDown);
+        bunnyContainer.addEventListener('mouseleave', putDown);
+
+        bunnyContainer.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            pullUp();
+        });
+        bunnyContainer.addEventListener('touchend', putDown);
+    </script>
+
+</body>
+</html>
